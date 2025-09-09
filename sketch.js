@@ -7,11 +7,13 @@ let heightDiff = height / 3;
 
 let P1 = 'X';
 let P2 = 'O';
-let curr = P2;
+let curr = P1;
 let gameboard = [['','',''],
                 ['','',''],
                 ['','','']];
 
+
+let turnState;
 function setup() {
   // Create the canvas (adjust width and height as needed)
   let canvas = createCanvas(width, height);
@@ -20,18 +22,9 @@ function setup() {
   canvas.style('border-radius', '15px');
   canvas.style('background-color', 'rgb(108, 236, 97)');
 
-  canvas.style('margin-top', '25px');
-  canvas.style('margin-bottom', '25px');
-  let playerOneContainer = createDiv();
-  let playerOneLabel = createP('P1:')
-  
-  playerOneContainer.id('player1-container');
-  playerOneLabel.id('player1-label');
+  canvas.style('margin', '25px');
 
-  playerOneLabel.style('color', 'blue');
-  playerOneContainer.style('text-align', 'right');
- 
-  playerOneContainer.style('padding', '15px')
+
 
   let gameContainer = createDiv();
   let gameBoardContainer = createDiv();
@@ -58,15 +51,7 @@ function setup() {
 
   canvas.style('padding', '10px')
 
-  let playerTwoContainer = createDiv();
-  let playerTwoLabel = createP('P2:')
-  playerTwoLabel.id('player2-label')
-  playerTwoContainer.id('player2-container');
-
-  playerTwoLabel.style('color', 'orange');
-  playerTwoContainer.style('text-align', 'left');
-
-  playerTwoContainer.style('padding', '15px')
+ 
   outcomeContainer = createDiv();
 
   outcomeContainer.id('outcome-container');
@@ -76,14 +61,10 @@ function setup() {
   
   body.child(gameContainer);
   gameContainer.child(gameBoardContainer);
-  gameBoardContainer.child(playerOneContainer);
-  playerTwoContainer.child(playerTwoLabel);
+
   gameBoardContainer.child(canvas);
   
-  
-  gameBoardContainer.child(playerTwoContainer);
-
-  playerOneContainer.child(playerOneLabel);
+  turnState = createP('Turn: P1 (X)')
 
 }
 
@@ -96,17 +77,67 @@ function mousePressed(){
     if (gameboard[i][j] == ''){
       gameboard[i][j] = P1;
       curr = P2;
+      if (checkWin() == P1){
+        turnState.html('P1 Wins!');
+      }
+      else{
+        turnState.html('Turn: P2 (O)');
+      }
     }
   }
   else if (curr == P2){
     if (gameboard[i][j] == ''){
       gameboard[i][j] = P2;
       curr = P1;
+      if (checkWin() == P2){
+        turnState.html('P2 Wins!');
+      }else{
+        turnState.html('Turn: P1 (X)');
+      }
+      
+      
     }
   }
 
-  console.log(gameboard);
+  //console.log(gameboard);
+  
 }
+
+function equal(P, posOne, posTwo, posThree){
+
+    return P == posOne && posOne == posTwo && posTwo == posThree;
+}
+
+function checkWin(){
+  winStates = [[[0,0], [0,1], [0,2]],
+               [[1,0], [1,1], [1,2]],
+               [[2,0], [2,1], [2,2]],
+               [[0,0], [1,0], [2,0]],
+               [[0,1], [1,1], [2,1]],
+               [[0,2], [1,2], [2,2]],
+               [[0,0], [1,1], [2,2]],
+               [[2,0], [1,1], [0,2]]
+];
+  for (let s = 0; s < 8; s++){
+    let pairOne, pairTwo, pairThree, posOne, posTwo, posThree;
+    //[pairOne, pairTwo, pairThree] = state;
+    [pairOne, pairTwo, pairThree] = winStates[s]
+    posOne =  gameboard[pairOne[0]][pairOne[1]]
+    posTwo =  gameboard[pairTwo[0]][pairTwo[1]]
+    posThree = gameboard[pairThree[0]][pairThree[1]]
+    
+    console.log(posOne + " " + posTwo + ' ' + posThree)
+    if (equal(P1, posOne, posTwo, posThree)){
+      return P1;
+    } else if (equal(P2, posOne, posTwo, posThree)){
+      return P2;
+    }
+  }
+    
+
+}
+
+
 
 function draw() {
   background(108, 236, 97);
@@ -119,6 +150,7 @@ function draw() {
   line(0, heightDiff, width, heightDiff);
   line(0, heightDiff * 2, width, heightDiff * 2);
 
+
   for (let i = 0; i < 3; i++){
     for (let j = 0; j < 3; j++){
       let xpos = widthDiff*j + widthDiff/2 - 15;
@@ -126,14 +158,21 @@ function draw() {
       let ypos = heightDiff*i + heightDiff/2 + 15;
 
       textSize(50);
+      
       let p = gameboard[i][j];
       let rad = widthDiff / 4;
       if (p == P1){
-        text('O', xpos, ypos)
+        stroke('black');
+        fill('silver');
+        text('X', xpos, ypos);
+        
         //noFill();
         //ellipse(xpos, ypos, rad*2);
       }else if (p == P2){
-        text('X', xpos, ypos)
+        stroke('black');
+        fill('gold');
+        text('O', xpos, ypos);
+  
         //line(xpos - rad, ypos - rad, xpos + rad, ypos + rad);
         //line(xpos + rad, ypos - rad, xpos - rad, ypos + rad);
       }
