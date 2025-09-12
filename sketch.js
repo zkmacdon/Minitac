@@ -54,12 +54,14 @@ function setup() {
   gameBoardContainer.style('padding', '10px');
   gameBoardContainer.style('border-radius', '15px')
 
+
   canvas.style('padding', '10px')
 
  
   outcomeContainer = createDiv();
 
   outcomeContainer.id('outcome-container');
+
 
   let body = select('body');
 
@@ -69,10 +71,73 @@ function setup() {
 
   gameBoardContainer.child(canvas);
   
+  outcomeContainerInside = createDiv();
   turnState = createP('Turn: P1 (X)');
-
+  turnState.style('color', '#fd71ef');
+  turnState.style('font-weight','bold');
+  turnState.style('padding', '10px');
   checkAI = createCheckbox();
   checkAI.id('checkAI');
+
+  inputLabel = createP('Choose your opponent');
+  inputLabel.style('color', '#fd71ef');
+  inputLabel.style('font-weight', 'bold');
+
+
+  inputBox = createDiv();
+  inputBox.style('padding', '10px');
+  replayBox = createDiv();
+  replayBox.style('padding', '10px');
+
+  replayLabel = createP('Play again?');
+  replayLabel.style('color', '#fd71ef');
+  replayLabel.style('font-weight', 'bold');
+  replayButton = createButton('Yes');
+
+  replayButton.mouseClicked(resetGame);
+  replayButton.style('color', '#fd71ef');
+  replayButton.style('background-color', 'rgb(108, 236, 97)');
+  replayButton.style('font-weight','bold');
+  replayButton.style('padding', '10px');
+  replayButton.style('border-radius', '10px');
+  
+  
+  body.child(outcomeContainer);
+  outcomeContainer.child(outcomeContainerInside);
+  outcomeContainerInside.child(turnState);
+
+  outcomeContainerInside.child(replayBox);
+  replayBox.child(replayLabel);
+  replayBox.child(replayButton);
+
+  outcomeContainerInside.child(inputBox);
+  inputBox.child(inputLabel);
+  inputBox.child(checkAI);
+
+
+  outcomeContainer.style('display', 'flex');
+  outcomeContainer.style('justify-content', 'center');
+  outcomeContainer.style('align-items', 'center');
+  outcomeContainer.style('text-align', 'center');
+  outcomeContainer.style('margin-top', '10px');
+  
+  outcomeContainerInside.style('display', 'flex');
+  outcomeContainerInside.style('background-color', 'rgb(34, 139, 34)');
+  outcomeContainerInside.style('padding', '10px');
+  outcomeContainerInside.style('border-radius', '15px');
+
+}
+
+function resetGame(){
+  gameboard = [['','',''],
+  ['','',''],
+  ['','','']];
+  curr = P1;
+  turnState.html('Turn: P1 (X)');
+  isAI = false;
+  checkAI.show();
+  clear();
+
 }
 
 function checkTie(){
@@ -104,14 +169,17 @@ function updateBoard(){
           turnState.html('P1 Wins!');
         } else if (checkTie()){
           turnState.html('Tie game!');
+        }else{
+          curr = P2;
+          if (!isAI){
+            turnState.html('Turn: P2 (O)');
+          }
+          else{
+            findOptimalChoice();
         }
-        curr = P2;
-        if (isAI){
-          findOptimalChoice();
         }
-        else{
-          turnState.html('Turn: P2 (O)');
-        }
+        
+       
 
         
         
@@ -134,10 +202,7 @@ function updateBoard(){
       }
     }
   }
- 
 
-  //console.log(gameboard);
-  
 }
 
 function equal(P, posOne, posTwo, posThree){
