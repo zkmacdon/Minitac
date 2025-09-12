@@ -76,8 +76,13 @@ function setup() {
   turnState.style('color', '#fd71ef');
   turnState.style('font-weight','bold');
   turnState.style('padding', '10px');
-  checkAI = createCheckbox();
-  checkAI.id('checkAI');
+  //checkAI = createCheckbox();
+  //checkAI.id('checkAI');
+  strategySelect = createSelect();
+  strategySelect.option('human');
+  strategySelect.option('minimax');
+  strategySelect.option('random');
+  strategySelect.selected('human');
 
   inputLabel = createP('Choose your opponent');
   inputLabel.style('color', '#fd71ef');
@@ -112,8 +117,8 @@ function setup() {
 
   outcomeContainerInside.child(inputBox);
   inputBox.child(inputLabel);
-  inputBox.child(checkAI);
-
+  //inputBox.child(checkAI);
+  inputBox.child(strategySelect);
 
   outcomeContainer.style('display', 'flex');
   outcomeContainer.style('justify-content', 'center');
@@ -126,6 +131,7 @@ function setup() {
   outcomeContainerInside.style('padding', '10px');
   outcomeContainerInside.style('border-radius', '15px');
 
+  replayBox.hide();
 }
 
 function resetGame(){
@@ -134,8 +140,11 @@ function resetGame(){
   ['','','']];
   curr = P1;
   turnState.html('Turn: P1 (X)');
-  isAI = false;
-  checkAI.show();
+  //isAI = false;
+  
+  //checkAI.show();
+  inputBox.show();
+  replayBox.hide();
   clear();
 
 }
@@ -150,12 +159,14 @@ function checkTie(){
 }
 
 function updateBoard(){
-  if(checkAI.checked()){
+  let strategy = strategySelect.selected();
+  /*if(checkAI.checked()){
     isAI = true;
   } else {
     isAI = false;
   }
-  checkAI.hide();
+  checkAI.hide(); */
+  inputBox.hide();
 
   let j = floor(mouseX / widthDiff);
   let i = floor(mouseY / heightDiff);
@@ -167,21 +178,29 @@ function updateBoard(){
        
         if (checkWin() == P1){
           turnState.html('P1 Wins!');
+          replayBox.show();
         } else if (checkTie()){
           turnState.html('Tie game!');
+          replayBox.show();
         }else{
           curr = P2;
+          
+          if (strategy == 'human'){
+            turnState.html('Turn: P2 (O)');
+          } else if (strategy == 'minimax'){
+            findOptimalChoice();
+          } else{
+            randomChoice();
+          }
+          /*
           if (!isAI){
             turnState.html('Turn: P2 (O)');
           }
           else{
             findOptimalChoice();
         }
+        */
         }
-        
-       
-
-        
         
       }
     }
@@ -192,8 +211,10 @@ function updateBoard(){
         curr = P1;
         if (checkWin() == P2){
           turnState.html('P2 Wins!');
+          replayBox.show();
         }else if(checkTie()){
           turnState.html('Tie game!');
+          replayBox.show();
         }
         else{
           turnState.html('Turn: P1 (X)');
@@ -272,16 +293,12 @@ function draw() {
         stroke('black');
         fill('silver');
         text('X', xpos, ypos);
-        
-        //noFill();
-        //ellipse(xpos, ypos, rad*2);
+
       }else if (p == P2){
         stroke('black');
         fill('gold');
         text('O', xpos, ypos);
   
-        //line(xpos - rad, ypos - rad, xpos + rad, ypos + rad);
-        //line(xpos + rad, ypos - rad, xpos - rad, ypos + rad);
       }
 
     }
@@ -295,78 +312,4 @@ minimaxWeights = {
   'X': -10,
   'O': 10,
   'tie': 0
-}
-
-
-function findOptimalChoice(){
- let bestScore = -Infinity;
- let bestMove;
- for (let i = 0; i < 3; i++){
-  for (let j = 0; j < 3; j++){
-      if (gameboard[i][j] == ''){
-          gameboard[i][j] = P2;
-          let currScore = minimax(gameboard, false);
-          gameboard[i][j] = '';
-       
-          if (currScore > bestScore){
-              console.log('score: ' + currScore)
-              bestScore = currScore;
-              bestMove = { i, j };
-          }
-      }
-  }
- }
-gameboard[bestMove.i][bestMove.j] = P2;
-if (checkWin() == P2){
-  turnState.html('P2 Wins!');
-}else if(checkTie()){
-  turnState.html('Tie game!');
-}
-else{
-  turnState.html('Turn: P1 (X)');
-}
-
-curr = P1;
-
-}
-
-function minimax(gameboard, isMaximizing){
-
-  let result = checkWin();
-
-
-  let optimalScore
-  if (result !== null){
-      return minimaxWeights[result];
-  }
-  if (isMaximizing){
-      optimalScore = -Infinity;
-      for (var i = 0; i < 3; i++){
-          for (var j = 0; j < 3; j++){
-              if (gameboard[i][j] == ''){
-                  gameboard[i][j] = P2;
-                  score = minimax(gameboard, false);
-                  gameboard[i][j] = '';
-                  optimalScore = max(score, optimalScore);
-
-              }
-          }
-      } return optimalScore;
-  } else{
-      optimalScore = Infinity;
-      for (var i = 0; i < 3; i++){
-          for(var j = 0; j < 3; j++){
-              if(gameboard[i][j] == ''){
-                  gameboard[i][j] = P1;
-                  score = minimax(gameboard, true);
-                  gameboard[i][j] = ''
-                  optimalScore = min(score, optimalScore);
-              }
-          }
-      }
-      return optimalScore;
-  }
-
-
- 
 }
